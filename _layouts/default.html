@@ -4,7 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page.title | escape }}</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap">
+    <!-- 立即执行免闪烁深色模式判定 -->
+    <script>
+        (function() {
+            try {
+                const saved = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
     <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
     <!-- KaTeX CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
@@ -48,8 +62,27 @@
         <nav>
             <a href="{{ '/' | relative_url }}#blog-list">首页文章</a> 
             <a href="{{ '/about' | relative_url }}">关于</a>
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="切换深色/浅色模式" title="切换模式">
+                <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
         </nav>
     </header>
+
+    <!-- 阅读进度条 -->
+    <div class="reading-progress-bar" id="reading-progress"></div>
 
     <main class="site-main">
         {{ content }}
@@ -59,14 +92,20 @@
         <p>© 2026 个人版权所有</p>
     </footer>
 
+    <!-- 全局图片放大灯箱 -->
+    <div class="lightbox-modal" id="lightbox-modal" aria-hidden="true" role="dialog" aria-label="图片预览">
+        <img id="lightbox-img" src="" alt="放大图片">
+    </div>
+
+    <!-- GSAP 滚动动画库 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script>
         // 注册滚动触发插件
         gsap.registerPlugin(ScrollTrigger);
 
-        // 打字机效果动画
         document.addEventListener("DOMContentLoaded", () => {
+            // 打字机效果动画（首页首屏）
             const line1 = document.querySelector(".apple-title-1 .line-1");
             const line2 = document.querySelector(".apple-title-1 .line-2");
             
@@ -74,7 +113,6 @@
                 const text1 = "Simple is better";
                 const text2 = "than complex.";
                 
-                // 创建闪烁的光标
                 const cursor = document.createElement("span");
                 cursor.className = "typing-cursor";
                 cursor.textContent = "|";
@@ -83,7 +121,7 @@
                 
                 let i = 0;
                 let j = 0;
-                const speed = 100; // 打字速度（毫秒）
+                const speed = 90;
                 
                 function typeLine1() {
                     if (i < text1.length) {
@@ -91,9 +129,8 @@
                         i++;
                         setTimeout(typeLine1, speed);
                     } else {
-                        // 第一行打完，光标移到第二行
                         line2.appendChild(cursor);
-                        setTimeout(typeLine2, speed * 4); // 停顿一下再打第二行
+                        setTimeout(typeLine2, speed * 3.5);
                     }
                 }
                 
@@ -105,75 +142,424 @@
                     }
                 }
                 
-                setTimeout(typeLine1, 600); // 稍微延迟开始，给页面加载留出时间
+                setTimeout(typeLine1, 500);
             }
-        });
 
-        // 1. 第一幕：大字随滚动平滑放大并淡出
-        gsap.to(".apple-title-1", {
-            scrollTrigger: {
-                trigger: ".hero-section-1",
-                start: "top top",
-                end: "bottom top",
-                scrub: true, // 关键：动画紧密绑定滚轮滚动速度
-                pin: true    // 滚动时固定住当前视口
-            },
-            scale: 1.15,
-            opacity: 0,
-            y: -50
-        });
-
-        // 2. 第二幕：副标题随滚动平滑淡入并上浮
-        gsap.fromTo(".apple-title-2", 
-            { opacity: 0, y: 100, scale: 0.9 },
-            {
-                scrollTrigger: {
-                    trigger: ".hero-section-2",
-                    start: "top bottom",
-                    end: "center center",
-                    scrub: 1 // 带有 1 秒的物理惯性缓冲，极为丝滑
-                },
-                opacity: 1,
-                y: 0,
-                scale: 1
+            // 1. 第一幕：大字与滚动提示随滚动平滑放大并淡出
+            if (document.querySelector(".hero-section-1")) {
+                gsap.to(".apple-title-1", {
+                    scrollTrigger: {
+                        trigger: ".hero-section-1",
+                        start: "top top",
+                        end: "bottom top",
+                        scrub: true,
+                        pin: true
+                    },
+                    scale: 1.15,
+                    opacity: 0,
+                    y: -50
+                });
+                gsap.to(".scroll-down-hint", {
+                    scrollTrigger: {
+                        trigger: ".hero-section-1",
+                        start: "top top",
+                        end: "35% top",
+                        scrub: true
+                    },
+                    opacity: 0,
+                    y: 15
+                });
             }
-        );
 
-        // 3. 第三幕：文章列表优雅淡入
-        gsap.from(".post-card", {
-            scrollTrigger: {
-                trigger: ".blog-list-section",
-                start: "top 80%",
-                toggleActions: "play none none none"
-            },
-            opacity: 0,
-            y: 30,
-            duration: 0.8,
-            stagger: 0.1 // 列表项错落有致地依次淡入
+            // 2. 第二幕：副标题随滚动平滑淡入并上浮
+            if (document.querySelector(".hero-section-2")) {
+                gsap.fromTo(".apple-title-2", 
+                    { opacity: 0, y: 100, scale: 0.9 },
+                    {
+                        scrollTrigger: {
+                            trigger: ".hero-section-2",
+                            start: "top bottom",
+                            end: "center center",
+                            scrub: 1
+                        },
+                        opacity: 1,
+                        y: 0,
+                        scale: 1
+                    }
+                );
+            }
+
+            // 3. 第三幕：文章列表优雅淡入
+            if (document.querySelector(".blog-list-section")) {
+                gsap.from(".post-card", {
+                    scrollTrigger: {
+                        trigger: ".blog-list-section",
+                        start: "top 80%",
+                        toggleActions: "play none none none"
+                    },
+                    opacity: 0,
+                    y: 30,
+                    duration: 0.8,
+                    stagger: 0.1
+                });
+            }
+
+            // 4. 深色模式切换逻辑
+            const themeToggleBtn = document.getElementById("theme-toggle");
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener("click", () => {
+                    const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+                    const targetTheme = currentTheme === "dark" ? "light" : "dark";
+                    document.documentElement.setAttribute("data-theme", targetTheme);
+                    localStorage.setItem("theme", targetTheme);
+                    if (typeof window.renderMermaidDiagrams === "function") {
+                        window.renderMermaidDiagrams();
+                    }
+                });
+            }
+
+            // 5. 阅读进度条
+            const progressBar = document.getElementById("reading-progress");
+            if (progressBar) {
+                window.addEventListener("scroll", () => {
+                    const scrollTotal = document.documentElement.scrollHeight - window.innerHeight;
+                    if (scrollTotal > 0) {
+                        const progress = (window.scrollY / scrollTotal) * 100;
+                        progressBar.style.width = Math.min(100, Math.max(0, progress)) + "%";
+                    } else {
+                        progressBar.style.width = "0%";
+                    }
+                }, { passive: true });
+            }
+
+            // 6. 去拟物化代码块增强：右上角半透明水印语言标签 + 悬浮复制按钮
+            const codeBlocks = document.querySelectorAll(".post-content-body .highlight, .post-container .highlight");
+            codeBlocks.forEach(block => {
+                // 如果已处理或属于 Mermaid 图表则跳过
+                if (block.closest(".code-wrapper") || block.closest(".language-mermaid, .lang-mermaid") || block.querySelector("code.language-mermaid, code.lang-mermaid")) return;
+
+                // 探测代码语言
+                let lang = "CODE";
+                const langWrapper = block.closest('[class*="language-"]');
+                if (langWrapper) {
+                    const match = langWrapper.className.match(/language-([a-zA-Z0-9_-]+)/);
+                    if (match && match[1]) {
+                        lang = match[1].toUpperCase();
+                        if (lang === "CPP") lang = "CUDA C++";
+                        else if (lang === "PY") lang = "PYTHON";
+                        else if (lang === "SH" || lang === "BASH") lang = "SHELL";
+                        else if (lang === "JS") lang = "JAVASCRIPT";
+                    }
+                }
+
+                // 创建无边界外层容器与右上角半透明水印栏
+                const wrapper = document.createElement("div");
+                wrapper.className = "code-wrapper";
+
+                const floatingMeta = document.createElement("div");
+                floatingMeta.className = "code-floating-meta";
+                floatingMeta.innerHTML = `
+                    <span class="code-lang-watermark">${lang}</span>
+                    <button class="copy-code-btn" type="button" aria-label="复制代码" title="复制代码">
+                        <span class="copy-text">复制</span>
+                    </button>
+                `;
+
+                // 绑定复制事件
+                const copyBtn = floatingMeta.querySelector(".copy-code-btn");
+                copyBtn.addEventListener("click", async () => {
+                    const codeEl = block.querySelector("code") || block;
+                    const text = codeEl.innerText;
+                    try {
+                        if (navigator.clipboard && window.isSecureContext) {
+                            await navigator.clipboard.writeText(text);
+                        } else {
+                            const textarea = document.createElement("textarea");
+                            textarea.value = text;
+                            textarea.style.position = "fixed";
+                            textarea.style.left = "-9999px";
+                            document.body.appendChild(textarea);
+                            textarea.focus();
+                            textarea.select();
+                            document.execCommand("copy");
+                            textarea.remove();
+                        }
+                        copyBtn.classList.add("copied");
+                        copyBtn.querySelector(".copy-text").textContent = "已复制 ✓";
+                        setTimeout(() => {
+                            copyBtn.classList.remove("copied");
+                            copyBtn.querySelector(".copy-text").textContent = "复制";
+                        }, 2000);
+                    } catch (err) {
+                        console.error("复制失败:", err);
+                    }
+                });
+
+                // 结构重组
+                block.parentNode.insertBefore(wrapper, block);
+                wrapper.appendChild(floatingMeta);
+                wrapper.appendChild(block);
+            });
+
+            // 7. 文章目录 (TOC) 自动构建与滚动高亮
+            const postBody = document.querySelector(".post-content-body");
+            const tocNav = document.getElementById("post-toc-nav");
+            const tocAside = document.getElementById("post-toc-aside");
+
+            if (postBody && tocNav && tocAside) {
+                const headings = postBody.querySelectorAll("h2, h3");
+                if (headings.length === 0) {
+                    tocAside.style.visibility = "hidden";
+                } else {
+                    const ul = document.createElement("ul");
+                    const headingData = [];
+
+                    headings.forEach((heading, idx) => {
+                        if (!heading.id) {
+                            heading.id = "section-" + idx;
+                        }
+                        const li = document.createElement("li");
+                        li.className = heading.tagName.toLowerCase() === "h3" ? "toc-h3" : "toc-h2";
+
+                        const a = document.createElement("a");
+                        a.className = "toc-link";
+                        a.href = "#" + heading.id;
+                        a.textContent = heading.innerText.replace(/<.*?>/g, '').trim();
+
+                        li.appendChild(a);
+                        ul.appendChild(li);
+
+                        headingData.push({ el: heading, link: a });
+                    });
+
+                    tocNav.appendChild(ul);
+
+                    // 滚动高亮当前章节
+                    function updateActiveToc() {
+                        const scrollY = window.scrollY;
+                        let activeIdx = 0;
+                        for (let i = 0; i < headingData.length; i++) {
+                            const top = headingData[i].el.getBoundingClientRect().top + scrollY - 120;
+                            if (scrollY >= top) {
+                                activeIdx = i;
+                            } else {
+                                break;
+                            }
+                        }
+
+                        headingData.forEach((item, i) => {
+                            if (i === activeIdx) {
+                                item.link.classList.add("is-active");
+                            } else {
+                                item.link.classList.remove("is-active");
+                            }
+                        });
+                    }
+
+                    window.addEventListener("scroll", updateActiveToc, { passive: true });
+                    updateActiveToc();
+                }
+            }
+
+            // 7.5 爱德华·塔夫特 (Edward Tufte) 页边小字旁注系统 (Sidenotes)
+            const sidenotesAside = document.getElementById("post-sidenotes-aside");
+            if (postBody && sidenotesAside) {
+                const sidenoteEntries = [];
+                let noteCounter = 1;
+
+                function bindSidenoteHover(anchorEl, noteEl) {
+                    anchorEl.addEventListener("mouseenter", () => {
+                        anchorEl.classList.add("is-highlighted");
+                        noteEl.classList.add("is-highlighted");
+                    });
+                    anchorEl.addEventListener("mouseleave", () => {
+                        anchorEl.classList.remove("is-highlighted");
+                        noteEl.classList.remove("is-highlighted");
+                    });
+                    noteEl.addEventListener("mouseenter", () => {
+                        anchorEl.classList.add("is-highlighted");
+                        noteEl.classList.add("is-highlighted");
+                    });
+                    noteEl.addEventListener("mouseleave", () => {
+                        anchorEl.classList.remove("is-highlighted");
+                        noteEl.classList.remove("is-highlighted");
+                    });
+                }
+
+                // 按文档从上到下的真实阅读顺序扫描所有旁注源（Markdown 脚注 [^1]、行内 .sidenote、以及补充说明引用块）
+                const footnotesContainer = postBody.querySelector(".footnotes");
+                let hasFootnotes = false;
+
+                const candidates = postBody.querySelectorAll('sup[id^="fnref:"], span.sidenote, small.sidenote, blockquote');
+                candidates.forEach(node => {
+                    // 跳过位于 .footnotes 内部的节点
+                    if (node.closest(".footnotes")) return;
+
+                    if (node.matches('sup[id^="fnref:"]')) {
+                        const link = node.querySelector("a.footnote");
+                        if (!link) return;
+                        const targetId = decodeURIComponent(link.getAttribute("href").replace(/^#/, ""));
+                        const fnItem = document.getElementById(targetId);
+                        if (!fnItem) return;
+
+                        hasFootnotes = true;
+                        const clone = fnItem.cloneNode(true);
+                        clone.querySelectorAll("a.reversefootnote").forEach(a => a.remove());
+                        const htmlContent = clone.innerHTML.replace(/^<p>|<\/p>\s*$/g, "").trim();
+
+                        const num = noteCounter++;
+                        link.classList.add("sidenote-ref");
+                        link.textContent = `[${num}]`;
+
+                        const noteEl = document.createElement("div");
+                        noteEl.className = "sidenote-item";
+                        noteEl.innerHTML = `<span class="sidenote-num">[${num}]</span>${htmlContent}`;
+                        sidenotesAside.appendChild(noteEl);
+
+                        bindSidenoteHover(link, noteEl);
+                        sidenoteEntries.push({ anchor: node, note: noteEl });
+                    } else if (node.matches("span.sidenote, small.sidenote")) {
+                        const num = noteCounter++;
+                        const ref = document.createElement("sup");
+                        ref.className = "sidenote-ref";
+                        ref.textContent = `[${num}]`;
+                        node.parentNode.insertBefore(ref, node);
+                        node.classList.add("sidenote-source-hidden");
+
+                        const noteEl = document.createElement("div");
+                        noteEl.className = "sidenote-item";
+                        noteEl.innerHTML = `<span class="sidenote-num">[${num}]</span>${node.innerHTML}`;
+                        sidenotesAside.appendChild(noteEl);
+
+                        bindSidenoteHover(ref, noteEl);
+                        sidenoteEntries.push({ anchor: ref, note: noteEl });
+                    } else if (node.matches("blockquote")) {
+                        const text = node.innerText.trim();
+                        if (/^(说明|注|旁注|Note)\s*[：:]/.test(text) || node.classList.contains("sidenote")) {
+                            const targetParagraph = node.previousElementSibling || node.nextElementSibling;
+                            if (!targetParagraph) return;
+
+                            const num = noteCounter++;
+                            const ref = document.createElement("sup");
+                            ref.className = "sidenote-ref";
+                            ref.textContent = `[${num}]`;
+                            targetParagraph.appendChild(ref);
+                            node.classList.add("sidenote-source-hidden");
+
+                            const cleanHtml = node.innerHTML.replace(/^<p>\s*(<strong>)?(说明|注|旁注|Note)(<\/strong>)?\s*[：:]\s*/i, "<p>");
+                            const noteEl = document.createElement("div");
+                            noteEl.className = "sidenote-item";
+                            noteEl.innerHTML = `<span class="sidenote-num">[${num}]</span>${cleanHtml.replace(/^<p>|<\/p>\s*$/g, "")}`;
+                            sidenotesAside.appendChild(noteEl);
+
+                            bindSidenoteHover(ref, noteEl);
+                            sidenoteEntries.push({ anchor: ref, note: noteEl });
+                        }
+                    }
+                });
+
+                if (hasFootnotes && footnotesContainer) {
+                    footnotesContainer.classList.add("sidenotes-processed");
+                }
+
+                // 计算并防重叠对齐所有页边旁注
+                window.layoutSidenotes = function() {
+                    if (!sidenoteEntries.length || window.innerWidth <= 1180) return;
+                    const asideRect = sidenotesAside.getBoundingClientRect();
+                    let minTop = 0;
+
+                    sidenoteEntries.forEach(entry => {
+                        const anchorRect = entry.anchor.getBoundingClientRect();
+                        let desiredTop = anchorRect.top - asideRect.top - 4;
+                        if (desiredTop < minTop) {
+                            desiredTop = minTop;
+                        }
+                        entry.note.style.top = `${Math.max(0, Math.round(desiredTop))}px`;
+                        minTop = desiredTop + entry.note.offsetHeight + 16;
+                    });
+                };
+
+                window.layoutSidenotes();
+                window.addEventListener("resize", window.layoutSidenotes, { passive: true });
+                window.addEventListener("load", () => {
+                    window.layoutSidenotes();
+                    setTimeout(window.layoutSidenotes, 300);
+                });
+            }
+
+            // 8. 图片点击灯箱放大
+            const lightbox = document.getElementById("lightbox-modal");
+            const lightboxImg = document.getElementById("lightbox-img");
+            if (lightbox && lightboxImg) {
+                const postImages = document.querySelectorAll(".post-content-body img");
+                postImages.forEach(img => {
+                    img.addEventListener("click", () => {
+                        lightboxImg.src = img.src;
+                        lightboxImg.alt = img.alt || "放大图片";
+                        lightbox.classList.add("is-active");
+                        document.body.style.overflow = "hidden";
+                    });
+                });
+
+                function closeLightbox() {
+                    lightbox.classList.remove("is-active");
+                    document.body.style.overflow = "";
+                }
+
+                lightbox.addEventListener("click", closeLightbox);
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape" && lightbox.classList.contains("is-active")) {
+                        closeLightbox();
+                    }
+                });
+            }
         });
     </script>
 
-    <!-- Render fenced Mermaid diagrams after the page and fonts are loaded. -->
+    <!-- Render fenced Mermaid diagrams with Apple styling -->
     <script type="module">
         import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 
-        window.addEventListener("load", async () => {
+        window.renderMermaidDiagrams = async () => {
             document.querySelectorAll(
-                ".post-container pre > code.language-mermaid, .post-container pre > code.lang-mermaid"
+                ".post-container pre > code.language-mermaid, .post-container pre > code.lang-mermaid, .post-container .language-mermaid pre > code, .post-container .lang-mermaid pre > code"
             ).forEach(code => {
                 const diagram = document.createElement("div");
                 diagram.className = "mermaid";
+                diagram.dataset.mermaidCode = code.textContent;
                 diagram.textContent = code.textContent;
-                code.parentElement.replaceWith(diagram);
+                const target = code.closest(".language-mermaid, .lang-mermaid, .code-wrapper, .highlight") || code.parentElement;
+                target.replaceWith(diagram);
             });
 
             const diagrams = document.querySelectorAll(".post-container .mermaid");
             if (!diagrams.length) return;
 
+            diagrams.forEach(diagram => {
+                if (!diagram.dataset.mermaidCode) {
+                    diagram.dataset.mermaidCode = diagram.textContent;
+                } else {
+                    diagram.removeAttribute("data-processed");
+                    diagram.textContent = diagram.dataset.mermaidCode;
+                }
+            });
+
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
             mermaid.initialize({
                 startOnLoad: false,
                 securityLevel: "strict",
-                theme: "default"
+                theme: isDark ? "dark" : "base",
+                themeVariables: {
+                    primaryColor: isDark ? '#1c1c1e' : '#f5f5f7',
+                    primaryTextColor: isDark ? '#f5f5f7' : '#1d1d1f',
+                    primaryBorderColor: isDark ? '#38383a' : '#d2d2d7',
+                    lineColor: isDark ? '#2997ff' : '#0071e3',
+                    secondaryColor: isDark ? '#2c2c2e' : '#ebebed',
+                    tertiaryColor: isDark ? '#161618' : '#fafafc',
+                    edgeLabelBackground: isDark ? '#1c1c1e' : '#ffffff',
+                    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif'
+                }
             });
 
             try {
@@ -181,6 +567,10 @@
             } catch (error) {
                 console.error("Mermaid rendering failed:", error);
             }
+        };
+
+        window.addEventListener("load", () => {
+            window.renderMermaidDiagrams();
         });
     </script>
 

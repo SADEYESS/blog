@@ -10,9 +10,15 @@ title: 首页
       <span class="line-2 gradient-text"></span>
     </h1>
   </div>
+  <a href="#hero-section-2" class="scroll-down-hint" aria-label="向下滚动探索">
+    <div class="scroll-down-mouse">
+      <div class="scroll-down-wheel"></div>
+    </div>
+    <span>向下探索</span>
+  </a>
 </section>
 
-<section class="scroll-section hero-section-2">
+<section id="hero-section-2" class="scroll-section hero-section-2">
   <div class="text-container">
     <h2 class="apple-title-2">
       <span class="line-1">大道</span>
@@ -23,12 +29,31 @@ title: 首页
 
 <section id="blog-list" class="blog-list-section">
   <div class="content-wrapper">
-    <h3 class="section-title">沉淀与思考 <span class="animated-dot"></span></h3>
+    <h3 class="section-title"> 我的文章 <span class="animated-dot"></span></h3>
     <ul class="apple-post-list">
       {% for post in site.posts %}
+        {% if post.url contains '/about' or post.title == '关于我' or post.url contains 'txt' %}
+          {% continue %}
+        {% endif %}
         <li class="post-card">
-          <span class="post-date">{{ post.date | date: "%Y年%m月%d日" }}</span>
-          <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          <a class="post-card-link" href="{{ post.url | relative_url }}">
+            <div class="post-card-header">
+              <span class="post-date">{{ post.date | date: "%Y年%m月%d日" }}</span>
+              {% assign char_count = post.content | strip_html | strip_newlines | remove: ' ' | size %}
+              {% if char_count > 0 %}
+                {% assign read_time = char_count | divided_by: 350 | at_least: 1 %}
+                <span class="post-read-badge">{{ read_time }} 分钟阅读</span>
+              {% endif %}
+            </div>
+            <h4 class="post-title">{{ post.title | escape }}</h4>
+            {% assign excerpt_text = post.content | split: '</h1>' | last | strip_html | strip_newlines | strip %}
+            {% if excerpt_text != '' %}
+              <p class="post-excerpt">{{ excerpt_text | truncate: 110 }}</p>
+            {% endif %}
+            <div class="post-card-footer">
+              <span class="read-more">阅读全文 <span class="arrow-icon">→</span></span>
+            </div>
+          </a>
         </li>
       {% endfor %}
     </ul>

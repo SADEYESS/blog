@@ -1,5 +1,107 @@
 /* ==========================================================================
-   1. 全局基础重置（无边框全面屏感）
+   1. CSS 变量设计系统（Apple 极简与科技双模配色）
+   ========================================================================== */
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f7;
+    --card-bg: #ffffff;
+    --card-hover-border: rgba(0, 113, 227, 0.25);
+    
+    --text-primary: #1d1d1f;
+    --text-secondary: #86868b;
+    --text-body: #333336;
+    --text-muted: #a1a1a6;
+    
+    --accent-color: #0071e3;
+    --accent-hover: #0077ed;
+    --accent-glow: rgba(0, 113, 227, 0.15);
+    --accent-gradient: linear-gradient(135deg, #0071e3, #43b2e5);
+    
+    --nav-bg: rgba(255, 255, 255, 0.82);
+    --nav-border: rgba(0, 0, 0, 0.06);
+    
+    --border-color: rgba(0, 0, 0, 0.08);
+    --border-subtle: rgba(0, 0, 0, 0.04);
+    
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.03);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.06);
+    --shadow-accent: 0 10px 25px rgba(0, 113, 227, 0.12);
+    
+    --code-bg: #f7f7f9;
+    --code-accent-line: rgba(0, 113, 227, 0.28);
+    --code-border: rgba(0, 0, 0, 0.05);
+    --code-text: #24292f;
+    --code-inline-bg: rgba(175, 184, 193, 0.18);
+    --code-inline-text: #cf222e;
+    --math-hover-bg: #f4f3ef;
+    
+    /* Rouge 高亮 - Xcode / Apple 浅色系 */
+    --code-comment: #6e7781;
+    --code-keyword: #cf222e;
+    --code-string: #0a3069;
+    --code-number: #0550ae;
+    --code-class: #953800;
+    --code-func: #8250df;
+    --code-operator: #24292f;
+    --code-builtin: #0550ae;
+    --code-tag: #116329;
+    --code-var: #953800;
+    
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "JetBrains Mono", "Fira Code", monospace;
+}
+
+[data-theme="dark"] {
+    --bg-primary: #000000;
+    --bg-secondary: #161617;
+    --card-bg: #1c1c1e;
+    --card-hover-border: rgba(41, 151, 255, 0.35);
+    
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-body: #d2d2d7;
+    --text-muted: #6e6e73;
+    
+    --accent-color: #2997ff;
+    --accent-hover: #40a9ff;
+    --accent-glow: rgba(41, 151, 255, 0.2);
+    --accent-gradient: linear-gradient(135deg, #2997ff, #70c4ff);
+    
+    --nav-bg: rgba(0, 0, 0, 0.82);
+    --nav-border: rgba(255, 255, 255, 0.08);
+    
+    --border-color: rgba(255, 255, 255, 0.12);
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --shadow-accent: 0 10px 28px rgba(41, 151, 255, 0.18);
+    
+    --code-bg: #131315;
+    --code-accent-line: rgba(41, 151, 255, 0.35);
+    --code-border: rgba(255, 255, 255, 0.08);
+    --code-text: #e6edf3;
+    --code-inline-bg: rgba(110, 118, 129, 0.28);
+    --code-inline-text: #ff7b72;
+    --math-hover-bg: rgba(255, 255, 255, 0.045);
+    
+    /* Rouge 高亮 - Xcode / Apple 深色系 */
+    --code-comment: #8b949e;
+    --code-keyword: #ff7b72;
+    --code-string: #a5d6ff;
+    --code-number: #79c0ff;
+    --code-class: #ffa657;
+    --code-func: #d2a8ff;
+    --code-operator: #e6edf3;
+    --code-builtin: #79c0ff;
+    --code-tag: #7ee787;
+    --code-var: #ffa657;
+}
+
+/* ==========================================================================
+   2. 全局基础重置与排版规范
    ========================================================================== */
 * {
     box-sizing: border-box;
@@ -7,18 +109,22 @@
     padding: 0;
 }
 
-body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #ffffff; /* 纯白无瑕背景 */
-    color: #1d1d1f; /* Apple 专属非纯黑深灰，更柔和高级 */
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased; /* 强制开启文本抗锯齿，使字体更纤细 */
+html {
+    scroll-behavior: smooth;
 }
 
-
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
 
 /* ==========================================================================
-   2. 极简页眉导航（固定在顶部，毛玻璃半透明效果）
+   3. 极简毛玻璃导航栏 & 阅读进度条 & 主题切换按钮
    ========================================================================== */
 .nav-header {
     position: fixed;
@@ -26,52 +132,129 @@ body {
     left: 0;
     width: 100%;
     height: 4rem;
-    padding: 0 10%;
+    padding: 0 8%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     z-index: 100;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(20px); /* 现代高斯模糊 */
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    background: var(--nav-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--nav-border);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
 }
 
 .nav-header h1 a {
-    font-size: 1.2rem;
-    font-weight: 800;
+    font-size: 1.15rem;
+    font-weight: 700;
     text-decoration: none;
-    color: #1d1d1f;
+    color: var(--text-primary);
     letter-spacing: -0.02em;
+    transition: color 0.2s ease;
+}
+
+.nav-header h1 a:hover {
+    color: var(--accent-color);
+}
+
+.nav-header nav {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
 }
 
 .nav-header nav a {
     text-decoration: none;
-    color: #86868b;
+    color: var(--text-secondary);
     font-size: 0.95rem;
-    margin: 0 15px;
     font-weight: 500;
-    transition: color 0.3s ease;
+    transition: color 0.2s ease;
 }
 
 .nav-header nav a:hover {
-    color: #0071e3; /* 经典苹果科技蓝 */
+    color: var(--accent-color);
 }
 
-/* ==========================================================================
-   3. 滚动叙事剧场（每一幕都是全屏视口）
-   ========================================================================== */
-.scroll-section {
-    width: 100%;
-    height: 100vh; /* 恰好占满整个屏幕 */
+/* 顶部阅读进度条 */
+.reading-progress-bar {
+    position: fixed;
+    top: 4rem;
+    left: 0;
+    width: 0%;
+    height: 2.5px;
+    background: var(--accent-gradient);
+    z-index: 101;
+    transition: width 0.08s ease-out;
+}
+
+/* 主题切换开关 */
+.theme-toggle-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #ffffff;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    padding: 0;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--bg-secondary);
+    border-color: var(--accent-color);
+    transform: rotate(15deg);
+}
+
+.theme-toggle-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.35s ease;
+}
+
+[data-theme="dark"] .theme-toggle-btn .sun-icon {
+    display: block;
+}
+[data-theme="dark"] .theme-toggle-btn .moon-icon {
+    display: none;
+}
+[data-theme="light"] .theme-toggle-btn .sun-icon,
+:root:not([data-theme]) .theme-toggle-btn .sun-icon {
+    display: none;
+}
+[data-theme="light"] .theme-toggle-btn .moon-icon,
+:root:not([data-theme]) .theme-toggle-btn .moon-icon {
+    display: block;
+}
+
+/* ==========================================================================
+   4. 滚动叙事剧场（Hero 视差、环境光晕与滚动指示）
+   ========================================================================== */
+.scroll-section {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.hero-section-1 {
+    background: radial-gradient(circle at 50% 40%, var(--accent-glow) 0%, transparent 65%), var(--bg-primary);
+    transition: background 0.35s ease;
+}
+
+.hero-section-2 {
+    background-color: var(--bg-primary);
 }
 
 .text-container {
     width: 85%;
     max-width: 1100px;
+    text-align: left;
 }
 
 .hero-section-2 .text-container {
@@ -79,36 +262,33 @@ body {
     justify-content: center;
 }
 
-/* ==========================================================================
-   4. 大文本美学（Bold Typography）核心细节
-   ========================================================================== */
+/* 大文本美学 */
 .apple-title-1 {
-    font-size: clamp(3rem, 7vw, 5.5rem); /* 随屏幕大小平滑缩放的响应式字号 */
+    font-size: clamp(3rem, 7vw, 5.5rem);
     font-weight: 900;
     line-height: 1.15;
-    letter-spacing: -0.04em; /* 极其紧凑的字距，高逼格的核心 */
-    color: #1d1d1f;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
     display: flex;
     flex-direction: column;
 }
 
 .apple-title-1 .line-1 {
-    align-self: flex-start; /* “大道” 居左 */
+    align-self: flex-start;
 }
 
 .apple-title-1 .line-2 {
     align-self: flex-start;
-    margin-left: 15%; /* “至简” 向右缩进，形成错落有致的视觉效果 */
+    margin-left: 15%;
 }
 
-/* 打字机光标动画 */
 .typing-cursor {
     display: inline-block;
-    color: #0071e3;
+    color: var(--accent-color);
     font-weight: 300;
     margin-left: 4px;
     animation: cursor-blink 0.8s infinite;
-    -webkit-text-fill-color: #0071e3 !important; /* 覆盖渐变色文字的透明填充属性 */
+    -webkit-text-fill-color: var(--accent-color) !important;
 }
 
 @keyframes cursor-blink {
@@ -121,356 +301,890 @@ body {
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.03em;
-    color: #1d1d1f;
+    color: var(--text-primary);
     display: inline-flex;
     flex-direction: column;
-    align-items: flex-start; /* 改为向左对齐，便于通过左边距控制错位 */
-}
-
-.apple-title-2 .line-1 {
-    /* “大道”保持在左侧起始位置 */
+    align-items: flex-start;
 }
 
 .apple-title-2 .line-2 {
-    margin-left: 1.5em; /* “至简”向右推移，实现精美的字体错落感 */
+    margin-left: 1.5em;
 }
 
-/* 渐变文本 */
 .gradient-text {
-    background: linear-gradient(135deg, #0071e3, #43b2e5);
+    background: var(--accent-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
-/* 优雅精致的下划线强调 */
 .underlined-text {
-    border-bottom: 4px solid #0071e3;
+    border-bottom: 4px solid var(--accent-color);
     padding-bottom: 2px;
 }
 
-/* ==========================================================================
-   5. 文章列表区域（恢复阅读舒适宽度）
-   ========================================================================== */
-.blog-list-section {
-    background-color: #f5f5f7; /* 轻灰色块背景分割开空间 */
-    padding: 140px 0;
-    width: 100%;
+/* 首屏向下滚动指示器 */
+.scroll-down-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+    animation: bounce 2s infinite ease-in-out;
+}
+
+.scroll-down-hint:hover {
+    color: var(--accent-color);
+}
+
+.scroll-down-mouse {
+    width: 20px;
+    height: 32px;
+    border: 2px solid currentColor;
+    border-radius: 12px;
+    position: relative;
     display: flex;
     justify-content: center;
 }
 
+.scroll-down-wheel {
+    width: 3px;
+    height: 6px;
+    background-color: currentColor;
+    border-radius: 2px;
+    margin-top: 5px;
+    animation: wheel-scroll 1.6s infinite ease-out;
+}
+
+@keyframes wheel-scroll {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 7px); }
+}
+
+/* ==========================================================================
+   5. 文章列表区域 & 现代化交互卡片
+   ========================================================================== */
+.blog-list-section {
+    background-color: var(--bg-secondary);
+    padding: 130px 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    transition: background-color 0.35s ease;
+}
+
 .content-wrapper {
-    width: 85%;
-    max-width: 750px; /* 列表恢复阅读黄金宽度 */
+    width: 88%;
+    max-width: 780px;
 }
 
 .section-title {
-    font-size: 1.8rem;
-    font-weight: 700;
+    font-size: 1.85rem;
+    font-weight: 800;
     letter-spacing: -0.02em;
-    margin-bottom: 3rem;
+    color: var(--text-primary);
+    margin-bottom: 2.8rem;
+    display: flex;
+    align-items: center;
 }
 
 .apple-post-list {
     list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
 }
 
+/* 沉浸式卡片 */
 .post-card {
-    background: #ffffff;
-    padding: 24px 32px;
-    border-radius: 18px; /* 圆润高雅的卡片边缘 */
-    margin-bottom: 20px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.02); /* 微弱的呼吸感阴影 */
-    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    overflow: hidden;
 }
 
 .post-card:hover {
-    transform: translateY(-5px); /* 悬浮微交互 */
-    box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--card-hover-border);
 }
 
-.post-date {
+.post-card-link {
     display: block;
-    font-size: 0.85rem;
-    color: #86868b;
-    font-weight: 600;
-    margin-bottom: 6px;
-    text-transform: uppercase;
+    padding: 26px 32px;
+    text-decoration: none;
+    color: inherit;
 }
 
-.post-link {
-    font-size: 1.3rem;
-    text-decoration: none;
-    color: #1d1d1f;
+.post-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.post-read-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border: 1px solid var(--border-subtle);
+}
+
+.post-title {
+    font-size: 1.35rem;
     font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
     transition: color 0.2s ease;
 }
 
-.post-card:hover .post-link {
-    color: #0071e3;
+.post-card:hover .post-title {
+    color: var(--accent-color);
 }
 
-/* ==========================================================================
-   6. 细节动画
-   ========================================================================== */
-@keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-8px); }
-    100% { transform: translateY(0px); }
+.post-excerpt {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.animated-dot {
+.post-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.read-more {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent-color);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.arrow-icon {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    background-color: #0071e3;
-    border-radius: 50%;
-    margin-left: 6px;
-    animation: float 2.5s infinite ease-in-out;
+    transition: transform 0.25s ease;
+}
+
+.post-card:hover .arrow-icon {
+    transform: translateX(5px);
 }
 
 /* ==========================================================================
-   7. 页脚
+   6. 文章详情页排版布局：瑞士三栏网格 & 悬浮目录 & 页边旁注 (Tufte Sidenotes)
    ========================================================================== */
-.site-footer {
-    padding: 6rem 0;
-    background-color: #f5f5f7;
-    font-size: 0.85rem;
-    color: #86868b;
-    text-align: center;
-    border-top: 1px solid rgba(0,0,0,0.05);
+.post-layout-wrapper {
+    width: 100%;
+    min-height: calc(100vh - 4rem);
+    padding-top: 6.5rem;
+    padding-bottom: 5rem;
 }
 
-/* ==========================================================================
-   8. 文章详情页与排版美学（Typography）
-   ========================================================================== */
-/* 为非首页内容（普通页面或文章）提供一个舒适的阅读容器 */
 .post-container {
-    width: 92%;
-    max-width: 1000px;
-    margin: 6rem auto 4rem auto; /* 6rem 留出顶部固定导航栏的距离 */
-    padding: 0 24px;
-    animation: fadeIn 0.8s ease-out;
+    width: 94%;
+    max-width: 1220px;
+    margin: 0 auto;
+    animation: fadeIn 0.6s ease-out;
 }
 
-/* 恢复并美化文章内部排版 */
-.post-container h1,
-.post-container h2,
-.post-container h3,
-.post-container h4 {
-    color: #1d1d1f;
+/* 文章头部卡片（与居中正文列对齐） */
+.post-header-card {
+    max-width: 700px;
+    margin: 0 auto 3rem auto;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.post-meta-badges {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+}
+
+.post-meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.post-meta-tag svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0.7;
+}
+
+.post-main-title {
+    font-size: clamp(2.1rem, 4vw, 2.85rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+/* 三栏对称出版级网格：左目录 (180px) + 居中正文 (700px) + 右旁注 (230px) */
+.post-content-layout {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 700px) 230px;
+    gap: 2.8rem;
+    justify-content: center;
+    align-items: start;
+    position: relative;
+}
+
+.post-content-body {
+    min-width: 0;
+    width: 100%;
+    counter-reset: eq-counter;
+}
+
+/* 隐藏正文最开头的冗余 h1（由模板统一渲染） */
+.post-content-body > h1:first-child {
+    display: none;
+}
+
+/* 左侧极简悬浮目录 (TOC) */
+.post-toc-aside {
+    width: 180px;
+}
+
+.post-toc-sticky {
+    position: sticky;
+    top: 6.5rem;
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    padding-right: 0.8rem;
+}
+
+.post-toc-sticky::-webkit-scrollbar {
+    width: 3px;
+}
+
+.post-toc-sticky::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.toc-header {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.post-toc-nav ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.post-toc-nav li {
+    margin-bottom: 0.55rem;
+    line-height: 1.4;
+}
+
+.post-toc-nav li.toc-h3 {
+    padding-left: 0.75rem;
+}
+
+.toc-link {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    display: block;
+    padding-left: 0.6rem;
+    border-left: 1.5px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toc-link:hover {
+    color: var(--text-primary);
+}
+
+.toc-link.is-active {
+    color: var(--accent-color);
+    border-left-color: var(--accent-color);
+    font-weight: 600;
+}
+
+/* 右侧爱德华·塔夫特 (Edward Tufte) 页边小字旁注栏 */
+.post-sidenotes-aside {
+    position: relative;
+    width: 230px;
+    min-height: 100%;
+}
+
+.sidenote-item {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    padding-left: 0.85rem;
+    border-left: 1.5px solid var(--border-color);
+    transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.sidenote-item:hover,
+.sidenote-item.is-highlighted {
+    color: var(--text-primary);
+    border-left-color: var(--accent-color);
+    transform: translateX(2px);
+}
+
+.sidenote-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-right: 0.35rem;
+}
+
+.sidenote-ref {
+    font-family: var(--font-mono);
+    font-size: 0.72em;
+    font-weight: 600;
+    color: var(--accent-color);
+    cursor: pointer;
+    padding: 0 2px;
+    vertical-align: super;
+    line-height: 0;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+    border-radius: 3px;
+}
+
+.sidenote-ref:hover,
+.sidenote-ref.is-highlighted {
+    background-color: var(--accent-glow);
+}
+
+/* 当桌面端已将旁注移至右侧栏时，隐藏被接管的原内联节点与底部脚注 */
+@media (min-width: 1181px) {
+    .post-content-body .sidenote-source-hidden {
+        display: none !important;
+    }
+    .post-content-body .footnotes.sidenotes-processed {
+        display: none !important;
+    }
+}
+
+/* 文章底部相邻导航卡片 */
+.post-nav-adjacent {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 4.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.nav-adjacent-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 20px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s ease;
+}
+
+.nav-adjacent-card:hover {
+    border-color: var(--accent-color);
+    background: var(--bg-secondary);
+}
+
+.nav-adjacent-card.next {
+    text-align: right;
+}
+
+.nav-dir {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    transition: color 0.2s ease;
+}
+
+.nav-adjacent-card:hover .nav-dir {
+    color: var(--accent-color);
+}
+
+.nav-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   7. 文章正文排版（Typography & Elements）
+   ========================================================================== */
+.post-content-body h2,
+.post-content-body h3,
+.post-content-body h4 {
+    color: var(--text-primary);
     font-weight: 800;
-    margin-top: 2.5rem;
-    margin-bottom: 1.2rem;
-    line-height: 1.3;
+    margin-top: 2.8rem;
+    margin-bottom: 1.1rem;
+    line-height: 1.35;
     letter-spacing: -0.02em;
+    scroll-margin-top: 5.5rem;
 }
 
-.post-container h1 { font-size: 2.2rem; margin-top: 1rem; }
-.post-container h2 { font-size: 1.8rem; border-bottom: 1px solid rgba(0, 0, 0, 0.05); padding-bottom: 0.5rem; }
-.post-container h3 { font-size: 1.4rem; }
+.post-content-body h2 {
+    font-size: 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.6rem;
+}
 
-.post-container p {
+.post-content-body h3 {
+    font-size: 1.35rem;
+}
+
+.post-content-body h4 {
+    font-size: 1.15rem;
+}
+
+.post-content-body p {
     font-size: 1.05rem;
     line-height: 1.85;
-    color: #333336; /* 稍微深一点保证易读性 */
+    color: var(--text-body);
     margin-bottom: 1.5rem;
 }
 
-/* 恢复并美化列表 */
-.post-container ul,
-.post-container ol {
-    margin-bottom: 1.5rem;
+.post-content-body ul,
+.post-content-body ol {
+    margin-bottom: 1.6rem;
     padding-left: 1.5rem;
 }
 
-.post-container ul {
-    list-style-type: disc;
-}
-
-.post-container ol {
-    list-style-type: decimal;
-}
-
-.post-container li {
+.post-content-body li {
     margin-bottom: 0.6rem;
-    line-height: 1.7;
-    color: #333336;
+    line-height: 1.75;
+    color: var(--text-body);
 }
 
-/* 链接样式 */
-.post-container a {
-    color: #0071e3;
+.post-content-body a {
+    color: var(--accent-color);
     text-decoration: none;
     border-bottom: 1px solid transparent;
     transition: border-bottom-color 0.2s ease;
 }
 
-.post-container a:hover {
-    border-bottom-color: #0071e3;
+.post-content-body a:hover {
+    border-bottom-color: var(--accent-color);
 }
 
-/* 引用块样式 */
-.post-container blockquote {
-    border-left: 4px solid #0071e3;
-    padding: 12px 0 12px 20px;
+.post-content-body blockquote {
+    border-left: 4px solid var(--accent-color);
+    padding: 14px 20px;
     margin: 2rem 0;
-    background-color: #f5f5f7;
-    border-radius: 0 8px 8px 0;
+    background-color: var(--bg-secondary);
+    border-radius: 0 12px 12px 0;
 }
 
-.post-container blockquote p {
+.post-content-body blockquote p {
     margin-bottom: 0;
     font-style: italic;
-    color: #515154;
+    color: var(--text-secondary);
 }
 
-/* 行内代码与代码块 */
-.post-container code {
-    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
-    background-color: #f5f5f7;
-    padding: 0.2em 0.4em;
-    border-radius: 4px;
-    font-size: 0.9em;
-    color: #e01b5d; /* 突出行内代码 */
+.post-content-body hr {
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    margin: 2.5rem 0;
 }
 
-.post-container pre {
-    background-color: #f5f5f7;
-    padding: 1rem;
-    border-radius: 12px;
-    overflow-x: auto;
-    margin-bottom: 1.5rem;
-}
-
-.post-container pre code {
-    padding: 0;
-    background-color: transparent;
-    font-size: 0.85rem;
-    color: inherit;
-}
-
-/* Markdown 表格：显式绘制单元格边框，避免只显示文字 */
-.post-container table {
+/* 表格优雅美化 */
+.post-content-body table {
     width: 100%;
     margin: 2rem 0;
-    border: 1px solid #d2d2d7;
-    border-collapse: collapse;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
     font-size: 0.95rem;
     line-height: 1.6;
 }
 
-.post-container th,
-.post-container td {
-    padding: 0.75rem 1rem;
-    border: 1px solid #d2d2d7;
+.post-content-body th,
+.post-content-body td {
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
     text-align: left;
     vertical-align: top;
     overflow-wrap: anywhere;
 }
 
-.post-container th {
-    background-color: #f5f5f7;
-    color: #1d1d1f;
+.post-content-body th:last-child,
+.post-content-body td:last-child {
+    border-right: none;
+}
+
+.post-content-body tr:last-child td {
+    border-bottom: none;
+}
+
+.post-content-body th {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
     font-weight: 700;
 }
 
-/* Markdown 常用元素的正文样式 */
-.post-container h5 {
-    font-size: 1.15rem;
+/* Markdown 扩展元素与 KaTeX 数学公式防溢出 */
+.post-content-body h5 {
+    font-size: 1.08rem;
+    color: var(--text-primary);
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.8rem;
 }
 
-.post-container h6 {
-    font-size: 1rem;
-    color: #515154;
+.post-content-body h6 {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin-top: 1.8rem;
+    margin-bottom: 0.8rem;
 }
 
-.post-container hr {
-    border: 0;
-    border-top: 1px solid #d2d2d7;
-    margin: 2rem 0;
-}
-
-.post-container img,
-.post-container video {
+.post-content-body video {
     display: block;
     width: 100%;
     max-width: 100%;
     height: auto;
-    margin: 1.5rem auto;
+    margin: 2rem auto;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
 }
 
-.post-container figure {
+.post-content-body figure {
     margin: 2rem 0;
     text-align: center;
 }
 
-.post-container figcaption {
+.post-content-body figcaption {
     margin-top: 0.75rem;
-    color: #86868b;
+    color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
-.post-container ul.task-list {
+.post-content-body ul.task-list {
     padding-left: 0;
     list-style: none;
 }
 
-.post-container .task-list-item {
+.post-content-body .task-list-item {
     list-style: none;
 }
 
-.post-container .task-list-item > input[type="checkbox"] {
+.post-content-body .task-list-item > input[type="checkbox"] {
     margin-right: 0.5rem;
     vertical-align: middle;
 }
 
-.post-container details {
+.post-content-body details {
     margin: 1.5rem 0;
     padding: 1rem 1.25rem;
-    border: 1px solid #d2d2d7;
+    border: 1px solid var(--border-color);
     border-radius: 12px;
+    background-color: var(--bg-secondary);
 }
 
-.post-container summary {
+.post-content-body summary {
     cursor: pointer;
     font-weight: 700;
+    color: var(--text-primary);
 }
 
-.post-container .katex-display {
+/* 数学公式自动编号与悬浮暖灰高亮（方便推导视线锁定） */
+.post-content-body .katex-display {
+    position: relative;
     max-width: 100%;
-    margin: 1.5rem 0;
-    padding: 0.25rem 0.1rem;
+    margin: 1.35rem -0.85rem;
+    padding: 0.85rem 3.4rem 0.85rem 0.85rem;
+    border-radius: 6px;
+    border-left: 2px solid transparent;
     overflow-x: auto;
     overflow-y: hidden;
+    counter-increment: eq-counter;
+    transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
-.post-container .katex {
+.post-content-body .katex-display:hover {
+    background-color: var(--math-hover-bg);
+    border-left-color: var(--accent-color);
+}
+
+.post-content-body .katex-display::after {
+    content: "(" counter(eq-counter) ")";
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 0.22s ease, color 0.22s ease;
+}
+
+.post-content-body .katex-display:hover::after {
+    opacity: 1;
+    color: var(--text-primary);
+}
+
+.post-content-body .katex {
     font-size: 1.05em;
 }
 
-.post-container .highlight {
-    margin-bottom: 1.5rem;
-    overflow-x: auto;
-    background-color: #f5f5f7;
-    border-radius: 12px;
+.post-content-body del,
+.post-content-body s {
+    text-decoration-thickness: 1px;
+    color: var(--text-secondary);
 }
 
-.post-container .highlight pre {
-    margin-bottom: 0;
+/* 行内代码 */
+.post-content-body code {
+    font-family: var(--font-mono);
+    background-color: var(--code-inline-bg);
+    color: var(--code-inline-text);
+    padding: 0.18em 0.42em;
+    border-radius: 4px;
+    font-size: 0.87em;
 }
 
-.post-container .mermaid {
+/* ==========================================================================
+   8. 去拟物化无边界代码块（左细线 + 右上角半透明水印 + 悬浮复制）
+   ========================================================================== */
+.code-wrapper {
+    position: relative;
     margin: 2rem 0;
-    padding: 1rem;
-    overflow-x: auto;
-    background-color: #ffffff;
-    border: 1px solid #d2d2d7;
-    border-radius: 12px;
-    text-align: center;
+    border-radius: 6px;
+    background-color: var(--code-bg);
+    border-left: 2px solid var(--code-accent-line);
+    transition: border-left-color 0.25s ease, background-color 0.35s ease;
 }
 
-.post-container .mermaid svg {
+.code-wrapper:hover {
+    border-left-color: var(--accent-color);
+}
+
+.code-floating-meta {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.code-lang-watermark {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.38;
+    user-select: none;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+}
+
+.code-wrapper:hover .code-lang-watermark {
+    opacity: 0.72;
+}
+
+.copy-code-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-2px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.code-wrapper:hover .copy-code-btn,
+.copy-code-btn:focus-visible,
+.copy-code-btn.copied {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.copy-code-btn:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.copy-code-btn.copied {
+    color: #27c93f;
+    border-color: #27c93f;
+}
+
+@media (hover: none) {
+    .copy-code-btn {
+        opacity: 0.75;
+        transform: none;
+        pointer-events: auto;
+    }
+}
+
+.code-wrapper pre {
+    margin: 0 !important;
+    padding: 1.25rem 1.4rem !important;
+    background: transparent !important;
+    overflow-x: auto;
+    line-height: 1.65;
+}
+
+.code-wrapper pre code {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    background: transparent !important;
+    color: var(--code-text) !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+}
+
+/* 兼容原生未包裹的 .highlight */
+.post-content-body .highlight {
+    background-color: var(--code-bg);
+    border-radius: 6px;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.post-content-body .highlight pre {
+    padding: 1.25rem 1.4rem;
+    margin: 0;
+    background: transparent;
+}
+
+/* Rouge 语法高亮类 */
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .cs, .highlight .cp, .highlight .cpf {
+    color: var(--code-comment);
+    font-style: italic;
+}
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kr, .highlight .kt, .highlight .kv {
+    color: var(--code-keyword);
+    font-weight: 600;
+}
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .sh, .highlight .si, .highlight .sx {
+    color: var(--code-string);
+}
+.highlight .m, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .il, .highlight .mo, .highlight .mb, .highlight .mx {
+    color: var(--code-number);
+}
+.highlight .nc, .highlight .no, .highlight .nd {
+    color: var(--code-class);
+    font-weight: 600;
+}
+.highlight .nf, .highlight .fm {
+    color: var(--code-func);
+}
+.highlight .o, .highlight .ow {
+    color: var(--code-operator);
+}
+.highlight .nb, .highlight .bp {
+    color: var(--code-builtin);
+}
+.highlight .na, .highlight .nt {
+    color: var(--code-tag);
+}
+.highlight .nv, .highlight .vc, .highlight .vg, .highlight .vi, .highlight .vm {
+    color: var(--code-var);
+}
+.highlight .ge { font-style: italic; }
+.highlight .gs { font-weight: bold; }
+.highlight .err { color: #e01b5d; }
+
+/* ==========================================================================
+   9. Mermaid 架构图 & 图片灯箱 (Lightbox)
+   ========================================================================== */
+.post-content-body .mermaid {
+    margin: 2.2rem 0;
+    padding: 1.5rem;
+    overflow-x: auto;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.post-content-body .mermaid svg {
     display: block;
     width: 100%;
     max-width: 100%;
@@ -478,22 +1192,97 @@ body {
     margin: 0 auto;
 }
 
-.post-container del,
-.post-container s {
-    text-decoration-thickness: 1px;
+/* 文章图片美化 */
+.post-content-body img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 2rem auto;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    cursor: zoom-in;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* 渐显动画 */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
+.post-content-body img:hover {
+    transform: scale(1.01);
+    box-shadow: var(--shadow-lg);
+}
+
+/* 沉浸式毛玻璃图片灯箱 */
+.lightbox-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    cursor: zoom-out;
+}
+
+.lightbox-modal.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.lightbox-modal img {
+    max-width: 92vw;
+    max-height: 90vh;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    transform: scale(0.92);
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    object-fit: contain;
+}
+
+.lightbox-modal.is-active img {
+    transform: scale(1);
 }
 
 /* ==========================================================================
-   9. 鼠标水波凹陷效果（纯 CSS，零性能开销）
+   10. 页脚与水波纹层
    ========================================================================== */
+.site-footer {
+    padding: 5rem 0;
+    background-color: var(--bg-secondary);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-align: center;
+    border-top: 1px solid var(--border-color);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
 
-/* 鼠标跟随凹陷光晕层 */
+.animated-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+    margin-left: 6px;
+    animation: float 2.5s infinite ease-in-out;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+    100% { transform: translateY(0px); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 鼠标水波凹陷效果 */
 .mouse-ripple-layer {
     position: fixed;
     inset: 0;
@@ -502,12 +1291,10 @@ body {
     opacity: 0;
     transition: opacity 0.24s ease;
     background: radial-gradient(
-        circle 120px at var(--mx, -200px) var(--my, -200px),
-        rgba(0, 113, 227, 0.07) 0%,
-        rgba(0, 113, 227, 0.025) 42%,
-        transparent 72%
+        circle 130px at var(--mx, -200px) var(--my, -200px),
+        var(--accent-glow) 0%,
+        transparent 70%
     );
-    mix-blend-mode: multiply;
     will-change: opacity, background;
     contain: layout style paint;
 }
@@ -516,7 +1303,6 @@ body {
     opacity: 1;
 }
 
-/* 点击扩散涟漪环 */
 .click-ripple-ring {
     position: fixed;
     width: 6px;
@@ -524,7 +1310,7 @@ body {
     pointer-events: none;
     z-index: 9998;
     border-radius: 50%;
-    border: 1.5px solid rgba(0, 113, 227, 0.25);
+    border: 1.5px solid var(--accent-color);
     transform: translate(-50%, -50%) scale(1);
     animation: ripple-expand 0.55s ease-out forwards;
     will-change: transform, opacity;
@@ -545,9 +1331,51 @@ body {
     .mouse-ripple-layer {
         transition: none;
     }
-
     .click-ripple-ring {
         display: none;
         animation: none;
+    }
+}
+
+/* ==========================================================================
+   11. 响应式布局优化 (Responsive Breakpoints)
+   ========================================================================== */
+@media (max-width: 1180px) {
+    .post-content-layout {
+        display: block;
+        max-width: 720px;
+        margin: 0 auto;
+    }
+    .post-toc-aside,
+    .post-sidenotes-aside {
+        display: none; /* 中小屏下隐藏左右边栏，旁注自动退化为行内引用/底部脚注 */
+    }
+    .post-content-body {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-header {
+        padding: 0 5%;
+    }
+    .content-wrapper {
+        width: 92%;
+    }
+    .post-card-link {
+        padding: 20px 22px;
+    }
+    .post-title {
+        font-size: 1.2rem;
+    }
+    .post-nav-adjacent {
+        grid-template-columns: 1fr;
+    }
+    .post-container {
+        width: 92%;
+    }
+    .post-content-body .katex-display {
+        margin: 1.2rem 0;
+        padding: 0.65rem 2.6rem 0.65rem 0.4rem;
     }
 }

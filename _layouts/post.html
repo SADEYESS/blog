@@ -1,6 +1,95 @@
 ---
 layout: default
 ---
-<div class="post-container">
-    {{ content }}
-</div>
+{% assign is_about = false %}
+{% if page.url contains '/about' or page.title == '关于我' %}
+  {% assign is_about = true %}
+{% endif %}
+
+<article class="post-layout-wrapper">
+    <div class="post-container">
+        <!-- 统一文章头部信息 -->
+        <header class="post-header-card">
+            {% unless is_about %}
+            <div class="post-meta-badges">
+                {% if page.date %}
+                <span class="post-meta-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    {{ page.date | date: "%Y年%m月%d日" }}
+                </span>
+                {% endif %}
+                {% assign char_count = content | strip_html | strip_newlines | remove: ' ' | size %}
+                {% if char_count > 0 %}
+                {% assign read_time = char_count | divided_by: 350 | at_least: 1 %}
+                <span class="post-meta-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    约 {{ read_time }} 分钟 ({{ char_count }} 字)
+                </span>
+                {% endif %}
+            </div>
+            {% endunless %}
+            <h1 class="post-main-title">{{ page.title | escape }} <span class="animated-dot"></span></h1>
+        </header>
+
+        <!-- 三栏瑞士网格：左侧悬浮目录 + 居中正文 + 右侧页边旁注 (Tufte Sidenotes) -->
+        <div class="post-content-layout">
+            <!-- 左侧悬浮目录 -->
+            <aside class="post-toc-aside" id="post-toc-aside">
+                <div class="post-toc-sticky">
+                    <div class="toc-header">
+                        <span>CONTENTS</span>
+                    </div>
+                    <nav class="post-toc-nav" id="post-toc-nav"></nav>
+                </div>
+            </aside>
+
+            <!-- 居中正文区 -->
+            <div class="post-content-body" id="post-content-body">
+                {{ content }}
+
+                {% unless is_about %}
+                {% assign prev_post = page.previous %}
+                {% if prev_post.url contains '/about' or prev_post.title == '关于我' %}
+                  {% assign prev_post = prev_post.previous %}
+                {% endif %}
+                {% assign next_post = page.next %}
+                {% if next_post.url contains '/about' or next_post.title == '关于我' %}
+                  {% assign next_post = next_post.next %}
+                {% endif %}
+
+                {% if prev_post.url or next_post.url %}
+                <!-- 文章底部相邻导航 -->
+                <nav class="post-nav-adjacent">
+                    {% if prev_post.url %}
+                    <a class="nav-adjacent-card prev" href="{{ prev_post.url | relative_url }}">
+                        <span class="nav-dir">← PREV</span>
+                        <span class="nav-title">{{ prev_post.title | escape }}</span>
+                    </a>
+                    {% else %}
+                    <div class="nav-adjacent-placeholder"></div>
+                    {% endif %}
+
+                    {% if next_post.url %}
+                    <a class="nav-adjacent-card next" href="{{ next_post.url | relative_url }}">
+                        <span class="nav-dir">NEXT →</span>
+                        <span class="nav-title">{{ next_post.title | escape }}</span>
+                    </a>
+                    {% endif %}
+                </nav>
+                {% endif %}
+                {% endunless %}
+            </div>
+
+            <!-- 右侧页边小字旁注栏 (Tufte Margin Notes / Sidenotes) -->
+            <aside class="post-sidenotes-aside" id="post-sidenotes-aside" aria-label="页边旁注"></aside>
+        </div>
+    </div>
+</article>
