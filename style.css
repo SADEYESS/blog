@@ -247,7 +247,7 @@ body {
 /* 为非首页内容（普通页面或文章）提供一个舒适的阅读容器 */
 .post-container {
     width: 92%;
-    max-width: 1200px;
+    max-width: 1000px;
     margin: 6rem auto 4rem auto; /* 6rem 留出顶部固定导航栏的距离 */
     padding: 0 24px;
     animation: fadeIn 0.8s ease-out;

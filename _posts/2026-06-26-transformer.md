@@ -52,7 +52,7 @@ date: 2026-06-26
 
 ---
 
-## 初现端倪
+## 初见端倪
 
 2012 年，ImageNet [计算机视觉大赛](https://image-net.org/challenges/LSVRC/2012/)。
 
