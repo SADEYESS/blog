@@ -4,76 +4,106 @@
         const finePointer = window.matchMedia('(any-pointer: fine)');
         const hoverPointer = window.matchMedia('(hover: hover)');
 
-        if (!finePointer.matches && !hoverPointer.matches) {
+        if (reduceMotion.matches || (!finePointer.matches && !hoverPointer.matches)) {
             return;
         }
 
-        const IDLE_HIDE_DELAY = 900;
-        const MAX_CLICK_RINGS = 4;
-        const rippleLayer = document.createElement('div');
-        const activeRings = [];
-        let ticking = false;
-        let latestX = -200;
-        let latestY = -200;
-        let idleTimer = 0;
-
-        rippleLayer.className = 'mouse-ripple-layer';
-        rippleLayer.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(rippleLayer);
-
-        function showRippleLayer() {
-            window.clearTimeout(idleTimer);
-            rippleLayer.classList.add('is-visible');
-            idleTimer = window.setTimeout(hideRippleLayer, IDLE_HIDE_DELAY);
+        const heroSections = Array.from(document.querySelectorAll('.hero-section-1'));
+        if (!heroSections.length) {
+            return;
         }
 
-        function hideRippleLayer() {
-            rippleLayer.classList.remove('is-visible');
+        const SPOTLIGHT_PADDING = 340;
+        const LERP_FACTOR = 0.22;
+
+        let pointerInsideWindow = false;
+        let hasPointer = false;
+        let targetClientX = -1000;
+        let targetClientY = -1000;
+        let currentClientX = -1000;
+        let currentClientY = -1000;
+        let rafId = 0;
+
+        function hideAllSpotlights() {
+            pointerInsideWindow = false;
+            heroSections.forEach((section) => {
+                section.classList.remove('is-spotlight-active');
+            });
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = 0;
+            }
         }
 
-        function renderPointerPosition() {
-            rippleLayer.style.setProperty('--mx', latestX + 'px');
-            rippleLayer.style.setProperty('--my', latestY + 'px');
-            showRippleLayer();
-            ticking = false;
+        function updateHeroSections() {
+            heroSections.forEach((section) => {
+                const rect = section.getBoundingClientRect();
+                const inRange =
+                    pointerInsideWindow &&
+                    currentClientY >= rect.top - SPOTLIGHT_PADDING &&
+                    currentClientY <= rect.bottom + SPOTLIGHT_PADDING &&
+                    currentClientX >= rect.left - SPOTLIGHT_PADDING &&
+                    currentClientX <= rect.right + SPOTLIGHT_PADDING;
+
+                if (inRange) {
+                    const localX = currentClientX - rect.left;
+                    const localY = currentClientY - rect.top;
+                    section.style.setProperty('--hero-mx', localX.toFixed(1) + 'px');
+                    section.style.setProperty('--hero-my', localY.toFixed(1) + 'px');
+                    section.classList.add('is-spotlight-active');
+                } else {
+                    section.classList.remove('is-spotlight-active');
+                }
+            });
+        }
+
+        function animate() {
+            const dx = targetClientX - currentClientX;
+            const dy = targetClientY - currentClientY;
+
+            currentClientX += dx * LERP_FACTOR;
+            currentClientY += dy * LERP_FACTOR;
+
+            if (Math.abs(dx) < 0.4 && Math.abs(dy) < 0.4) {
+                currentClientX = targetClientX;
+                currentClientY = targetClientY;
+                updateHeroSections();
+                rafId = 0;
+                return;
+            }
+
+            updateHeroSections();
+            rafId = window.requestAnimationFrame(animate);
+        }
+
+        function scheduleRender() {
+            if (!rafId) {
+                rafId = window.requestAnimationFrame(animate);
+            }
         }
 
         window.addEventListener('pointermove', (event) => {
-            latestX = event.clientX;
-            latestY = event.clientY;
+            targetClientX = event.clientX;
+            targetClientY = event.clientY;
+            pointerInsideWindow = true;
 
-            if (!ticking) {
-                ticking = true;
-                window.requestAnimationFrame(renderPointerPosition);
+            if (!hasPointer) {
+                hasPointer = true;
+                currentClientX = targetClientX;
+                currentClientY = targetClientY;
+                updateHeroSections();
+                return;
             }
+
+            scheduleRender();
         }, { passive: true });
 
-        document.addEventListener('pointerleave', hideRippleLayer, { passive: true });
-        window.addEventListener('blur', hideRippleLayer, { passive: true });
+        window.addEventListener('scroll', () => {
+            if (!pointerInsideWindow || !hasPointer) return;
+            updateHeroSections();
+        }, { passive: true });
 
-        if (!reduceMotion.matches) {
-            window.addEventListener('click', (event) => {
-                const ring = document.createElement('div');
-                ring.className = 'click-ripple-ring';
-                ring.style.left = event.clientX + 'px';
-                ring.style.top = event.clientY + 'px';
-
-                activeRings.push(ring);
-                document.body.appendChild(ring);
-
-                while (activeRings.length > MAX_CLICK_RINGS) {
-                    const oldRing = activeRings.shift();
-                    oldRing.remove();
-                }
-
-                ring.addEventListener('animationend', () => {
-                    const index = activeRings.indexOf(ring);
-                    if (index >= 0) {
-                        activeRings.splice(index, 1);
-                    }
-                    ring.remove();
-                }, { once: true });
-            }, { passive: true });
-        }
+        document.addEventListener('pointerleave', hideAllSpotlights, { passive: true });
+        window.addEventListener('blur', hideAllSpotlights, { passive: true });
     });
 })();

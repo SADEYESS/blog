@@ -110,8 +110,8 @@
             const line2 = document.querySelector(".apple-title-1 .line-2");
             
             if (line1 && line2) {
-                const text1 = "Simple is better";
-                const text2 = "than complex.";
+                const text1 = "Signals";
+                const text2 = "in the noise.";
                 
                 const cursor = document.createElement("span");
                 cursor.className = "typing-cursor";
@@ -171,25 +171,7 @@
                 });
             }
 
-            // 2. 第二幕：副标题随滚动平滑淡入并上浮
-            if (document.querySelector(".hero-section-2")) {
-                gsap.fromTo(".apple-title-2", 
-                    { opacity: 0, y: 100, scale: 0.9 },
-                    {
-                        scrollTrigger: {
-                            trigger: ".hero-section-2",
-                            start: "top bottom",
-                            end: "center center",
-                            scrub: 1
-                        },
-                        opacity: 1,
-                        y: 0,
-                        scale: 1
-                    }
-                );
-            }
-
-            // 3. 第三幕：文章列表优雅淡入
+            // 2. 文章列表优雅淡入
             if (document.querySelector(".blog-list-section")) {
                 gsap.from(".post-card", {
                     scrollTrigger: {
@@ -574,7 +556,7 @@
         });
     </script>
 
-    <!-- Load lightweight mouse ripple effect -->
+    <!-- Load Hero dot-grid spotlight effect -->
     <script defer src="{{ '/ripple.js' | relative_url }}"></script>
 </body>
 </html>

@@ -10,21 +10,11 @@ title: 首页
       <span class="line-2 gradient-text"></span>
     </h1>
   </div>
-  <a href="#hero-section-2" class="scroll-down-hint" aria-label="向下滚动探索">
+  <a href="#blog-list" class="scroll-down-hint" aria-label="向下滚动查看文章">
     <div class="scroll-down-mouse">
       <div class="scroll-down-wheel"></div>
     </div>
-    <span>向下探索</span>
   </a>
-</section>
-
-<section id="hero-section-2" class="scroll-section hero-section-2">
-  <div class="text-container">
-    <h2 class="apple-title-2">
-      <span class="line-1">大道</span>
-      <span class="line-2">至<span class="underlined-text">简</span>。</span>
-    </h2>
-  </div>
 </section>
 
 <section id="blog-list" class="blog-list-section">
@@ -39,11 +29,6 @@ title: 首页
           <a class="post-card-link" href="{{ post.url | relative_url }}">
             <div class="post-card-header">
               <span class="post-date">{{ post.date | date: "%Y年%m月%d日" }}</span>
-              {% assign char_count = post.content | strip_html | strip_newlines | remove: ' ' | size %}
-              {% if char_count > 0 %}
-                {% assign read_time = char_count | divided_by: 350 | at_least: 1 %}
-                <span class="post-read-badge">{{ read_time }} 分钟阅读</span>
-              {% endif %}
             </div>
             <h4 class="post-title">{{ post.title | escape }}</h4>
             {% assign excerpt_text = post.content | split: '</h1>' | last | strip_html | strip_newlines | strip %}

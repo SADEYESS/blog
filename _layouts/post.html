@@ -23,17 +23,6 @@ layout: default
                     {{ page.date | date: "%Y年%m月%d日" }}
                 </span>
                 {% endif %}
-                {% assign char_count = content | strip_html | strip_newlines | remove: ' ' | size %}
-                {% if char_count > 0 %}
-                {% assign read_time = char_count | divided_by: 350 | at_least: 1 %}
-                <span class="post-meta-tag">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    约 {{ read_time }} 分钟 ({{ char_count }} 字)
-                </span>
-                {% endif %}
             </div>
             {% endunless %}
             <h1 class="post-main-title">{{ page.title | escape }} <span class="animated-dot"></span></h1>

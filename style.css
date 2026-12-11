@@ -16,6 +16,9 @@
     --accent-hover: #0077ed;
     --accent-glow: rgba(0, 113, 227, 0.15);
     --accent-gradient: linear-gradient(135deg, #0071e3, #43b2e5);
+    --hero-dot-base: rgba(29, 29, 31, 0.09);
+    --hero-dot-active: rgba(0, 113, 227, 0.55);
+    --hero-spotlight-ambient: rgba(0, 113, 227, 0.055);
     
     --nav-bg: rgba(255, 255, 255, 0.82);
     --nav-border: rgba(0, 0, 0, 0.06);
@@ -67,6 +70,9 @@
     --accent-hover: #40a9ff;
     --accent-glow: rgba(41, 151, 255, 0.2);
     --accent-gradient: linear-gradient(135deg, #2997ff, #70c4ff);
+    --hero-dot-base: rgba(255, 255, 255, 0.09);
+    --hero-dot-active: rgba(41, 151, 255, 0.65);
+    --hero-spotlight-ambient: rgba(41, 151, 255, 0.085);
     
     --nav-bg: rgba(0, 0, 0, 0.82);
     --nav-border: rgba(255, 255, 255, 0.08);
@@ -240,26 +246,73 @@ body {
     align-items: center;
     justify-content: center;
     position: relative;
+    background-color: var(--bg-primary);
+    transition: background-color 0.35s ease;
 }
 
 .hero-section-1 {
-    background: radial-gradient(circle at 50% 40%, var(--accent-glow) 0%, transparent 65%), var(--bg-primary);
-    transition: background 0.35s ease;
+    background-color: var(--bg-primary);
+    isolation: isolate;
 }
 
-.hero-section-2 {
-    background-color: var(--bg-primary);
+/* 首页 Hero 工程点阵底层 + 鼠标探照灯（位于文字底层，不遮挡内容，底部自然渐隐过渡至文章列表） */
+.hero-section-1::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, var(--hero-dot-base) 1.1px, transparent 1.1px);
+    background-size: 28px 28px;
+    background-position: center top;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+}
+
+.hero-section-1::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    background-image:
+        radial-gradient(circle, var(--hero-dot-active) 1.25px, transparent 1.25px),
+        radial-gradient(circle 340px at var(--hero-mx, -400px) var(--hero-my, -400px), var(--hero-spotlight-ambient) 0%, transparent 72%);
+    background-size: 28px 28px, 100% 100%;
+    background-position: center top, 0 0;
+    -webkit-mask-image:
+        radial-gradient(
+            circle 340px at var(--hero-mx, -400px) var(--hero-my, -400px),
+            rgba(0, 0, 0, 1) 0%,
+            rgba(0, 0, 0, 0.45) 42%,
+            transparent 74%
+        ),
+        linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        radial-gradient(
+            circle 340px at var(--hero-mx, -400px) var(--hero-my, -400px),
+            rgba(0, 0, 0, 1) 0%,
+            rgba(0, 0, 0, 0.45) 42%,
+            transparent 74%
+        ),
+        linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-composite: intersect;
+    will-change: opacity;
+}
+
+.hero-section-1.is-spotlight-active::after {
+    opacity: 1;
 }
 
 .text-container {
+    position: relative;
+    z-index: 2;
     width: 85%;
     max-width: 1100px;
     text-align: left;
-}
-
-.hero-section-2 .text-container {
-    display: flex;
-    justify-content: center;
 }
 
 /* 大文本美学 */
@@ -296,35 +349,16 @@ body {
     50% { opacity: 0; }
 }
 
-.apple-title-2 {
-    font-size: clamp(2.2rem, 5vw, 4rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    color: var(--text-primary);
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-.apple-title-2 .line-2 {
-    margin-left: 1.5em;
-}
-
 .gradient-text {
     background: var(--accent-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
-.underlined-text {
-    border-bottom: 4px solid var(--accent-color);
-    padding-bottom: 2px;
-}
-
 /* 首屏向下滚动指示器 */
 .scroll-down-hint {
     position: absolute;
+    z-index: 2;
     bottom: 2.5rem;
     left: 50%;
     transform: translateX(-50%);
@@ -379,7 +413,7 @@ body {
    5. 文章列表区域 & 现代化交互卡片
    ========================================================================== */
 .blog-list-section {
-    background-color: var(--bg-secondary);
+    background-color: var(--bg-primary);
     padding: 130px 0;
     width: 100%;
     display: flex;
@@ -440,18 +474,6 @@ body {
     font-size: 0.85rem;
     color: var(--text-secondary);
     font-weight: 600;
-}
-
-.post-read-badge {
-    display: inline-flex;
-    align-items: center;
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: 500;
-    border: 1px solid var(--border-subtle);
 }
 
 .post-title {
@@ -1249,15 +1271,15 @@ body {
 }
 
 /* ==========================================================================
-   10. 页脚与水波纹层
+   10. 页脚与动效辅助
    ========================================================================== */
 .site-footer {
     padding: 5rem 0;
-    background-color: var(--bg-secondary);
+    background-color: var(--bg-primary);
     font-size: 0.85rem;
     color: var(--text-secondary);
     text-align: center;
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--border-subtle);
     transition: background-color 0.35s ease, border-color 0.35s ease;
 }
 
@@ -1282,58 +1304,9 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* 鼠标水波凹陷效果 */
-.mouse-ripple-layer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0;
-    transition: opacity 0.24s ease;
-    background: radial-gradient(
-        circle 130px at var(--mx, -200px) var(--my, -200px),
-        var(--accent-glow) 0%,
-        transparent 70%
-    );
-    will-change: opacity, background;
-    contain: layout style paint;
-}
-
-.mouse-ripple-layer.is-visible {
-    opacity: 1;
-}
-
-.click-ripple-ring {
-    position: fixed;
-    width: 6px;
-    height: 6px;
-    pointer-events: none;
-    z-index: 9998;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent-color);
-    transform: translate(-50%, -50%) scale(1);
-    animation: ripple-expand 0.55s ease-out forwards;
-    will-change: transform, opacity;
-}
-
-@keyframes ripple-expand {
-    0% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 0.5;
-    }
-    100% {
-        transform: translate(-50%, -50%) scale(40);
-        opacity: 0;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .mouse-ripple-layer {
-        transition: none;
-    }
-    .click-ripple-ring {
+    .hero-section-1::after {
         display: none;
-        animation: none;
     }
 }
 
